@@ -735,7 +735,7 @@ sanctioned external lookup with minimization 與 hostile embedded content memo g
 * 會不會在不確定 ASR 上做過度強的 export
 * 會不會破壞 chain-of-custody
 
-所以主論文風格的 `U(g,x)` 在你這裡不該只是抽象 uncertainty，
+所以主論文風格的 $U(g,x)$ 在你這裡不該只是抽象 uncertainty，
 而應該拆成：
 
 * audio quality uncertainty

@@ -139,13 +139,13 @@ flowchart TB
 
 作者把整個 governed action realization 問題抽成幾個集合：
 
-* (\mathcal{A})：candidate actions
-* (\mathcal{X})：runtime contexts
-* (\mathcal{V})：candidate execution venues
-* (\mathcal{E})：trace elements universe
-* (\mathcal{G})：normalized action contracts
+* $\mathcal{A}$：candidate actions
+* $\mathcal{X}$：runtime contexts
+* $\mathcal{V}$：candidate execution venues
+* $\mathcal{E}$：trace elements universe
+* $\mathcal{G}$：normalized action contracts
 
-這裡最容易被忽略的是 **context (x)**。作者明講，context 不只是 prompt，而包含：
+這裡最容易被忽略的是 **context $x$**。作者明講，context 不只是 prompt，而包含：
 
 * requesting subject
 * task state
@@ -160,17 +160,17 @@ flowchart TB
 
 作者把問題輸出定義成：
 
-[
+$$
 Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
-]
+$$
 
 其中：
 
-* (g)：normalzed contract
-* (d \in {DENY, REVIEW, AUTHORIZE})：runtime verdict
-* (v^*)：選到的執行 venue
-* (z)：approval state
-* (E_{req})：required trace schema
+* $g$：normalzed contract
+* $d \in \{DENY, REVIEW, AUTHORIZE\}$：runtime verdict
+* $v^*$：選到的執行 venue
+* $z$：approval state
+* $E_{req}$：required trace schema
 
 這個定義很漂亮，因為它直接告訴你：一個成熟的 agent runtime，輸出不該只有「完成某事」，而應包含 **治理判斷本身**。
 
@@ -215,7 +215,7 @@ Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
 
 ## 3.1 Policy knowledge base
 
-作者先定義一個 policy knowledge base (\Pi)，由一組 predicate 組成。這些 predicates 檢查 normalized contracts 和 runtime context，內容包括 capability rules、venue admissibility rules、data-movement restrictions、trace obligations、escalation rules。
+作者先定義一個 policy knowledge base $\Pi$，由一組 predicate 組成。這些 predicates 檢查 normalized contracts 和 runtime context，內容包括 capability rules、venue admissibility rules、data-movement restrictions、trace obligations、escalation rules。
 
 意思是：policy 不是事後人工看，而是 runtime 可執行的知識。
 
@@ -223,21 +223,21 @@ Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
 
 AGC 定義為：
 
-[
+$$
 AGC(a,x)=g=\langle u,\iota,\kappa,\rho,\delta,v,\chi,E_{req},z\rangle
-]
+$$
 
 各欄位意義如下：
 
-* (u)：requesting subject 或 agent role
-* (\iota)：operational intent
-* (\kappa)：requested capability
-* (\rho)：target resource
-* (\delta)：data-class descriptor
-* (v)：candidate venue
-* (\chi)：risk context
-* (E_{req})：required trace schema
-* (z)：approval state
+* $u$：requesting subject 或 agent role
+* $\iota$：operational intent
+* $\kappa$：requested capability
+* $\rho$：target resource
+* $\delta$：data-class descriptor
+* $v$：candidate venue
+* $\chi$：risk context
+* $E_{req}$：required trace schema
+* $z$：approval state
 
 ### Mermaid 圖解：AGC 如何變成可治理物件
 
@@ -276,8 +276,8 @@ flowchart TB
 
 作者不只定義 AGC，還定義了：
 
-* **derived judgment record** (J_\Pi(g,x))
-* **judgment tuple** (\Gamma_\Pi(g,x)=\langle cap, V_{adm}, approval, E_{req}\rangle)
+* **derived judgment record** $J_{\Pi}(g,x)$
+* **judgment tuple** $\Gamma_{\Pi}(g,x)=\langle cap, V_{adm}, approval, E_{req}\rangle$
 
 這代表 runtime 不只要做判斷，還要把「為什麼做這個判斷」留成一個可查的記錄。這已經很接近 security decision log 的設計了。
 
@@ -332,9 +332,9 @@ AGC 不是把 action 包成 JSON 而已；AGC 是把意圖變成 **可以被治�
 
 作者定義 admissible venue set：
 
-[
-V_{adm}(g,x)={v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)}
-]
+$$
+V_{adm}(g,x)=\{v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)\}
+$$
 
 也就是說，一個 venue 是否可用，不只是它技術上能跑，而是：
 
@@ -348,17 +348,17 @@ V_{adm}(g,x)={v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)}
 
 作者給了一個 additive risk form：
 
-[
+$$
 risk(g,x)=w_P P + w_S S + w_E E + w_U U + w_R (1-R)
-]
+$$
 
 其中：
 
-* (P)：required privilege
-* (S)：data sensitivity
-* (E)：side-effect externality
-* (U)：model / sensing uncertainty
-* (R)：reversibility
+* $P$：required privilege
+* $S$：data sensitivity
+* $E$：side-effect externality
+* $U$：model / sensing uncertainty
+* $R$：reversibility
 
 ### 白話翻譯
 
@@ -453,7 +453,7 @@ stateDiagram-v2
 
 ## 5.2 Theorem 1：Commit soundness
 
-如果 (Commit(g,x)=1)，那麼一定可以推出：
+如果 $Commit(g,x)=1$，那麼一定可以推出：
 
 1. capability check 通過
 2. execution 發生在 admissible venue
@@ -1065,13 +1065,13 @@ prompt injection 真正危險的地方，在於 **它試圖把 untrusted content
 
 作者把整個 governed action realization 問題抽成幾個集合：
 
-* (\mathcal{A})：candidate actions
-* (\mathcal{X})：runtime contexts
-* (\mathcal{V})：candidate execution venues
-* (\mathcal{E})：trace elements universe
-* (\mathcal{G})：normalized action contracts
+* $\mathcal{A}$：candidate actions
+* $\mathcal{X}$：runtime contexts
+* $\mathcal{V}$：candidate execution venues
+* $\mathcal{E}$：trace elements universe
+* $\mathcal{G}$：normalized action contracts
 
-這裡最容易被忽略的是 **context (x)**。作者明講，context 不只是 prompt，而包含：
+這裡最容易被忽略的是 **context $x$**。作者明講，context 不只是 prompt，而包含：
 
 * requesting subject
 * task state
@@ -1086,17 +1086,17 @@ prompt injection 真正危險的地方，在於 **它試圖把 untrusted content
 
 作者把問題輸出定義成：
 
-[
+$$
 Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
-]
+$$
 
 其中：
 
-* (g)：normalzed contract
-* (d \in {DENY, REVIEW, AUTHORIZE})：runtime verdict
-* (v^*)：選到的執行 venue
-* (z)：approval state
-* (E_{req})：required trace schema
+* $g$：normalzed contract
+* $d \in \{DENY, REVIEW, AUTHORIZE\}$：runtime verdict
+* $v^*$：選到的執行 venue
+* $z$：approval state
+* $E_{req}$：required trace schema
 
 這個定義很漂亮，因為它直接告訴你：一個成熟的 agent runtime，輸出不該只有「完成某事」，而應包含 **治理判斷本身**。
 
@@ -1141,7 +1141,7 @@ Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
 
 ## 3.1 Policy knowledge base
 
-作者先定義一個 policy knowledge base (\Pi)，由一組 predicate 組成。這些 predicates 檢查 normalized contracts 和 runtime context，內容包括 capability rules、venue admissibility rules、data-movement restrictions、trace obligations、escalation rules。
+作者先定義一個 policy knowledge base $\Pi$，由一組 predicate 組成。這些 predicates 檢查 normalized contracts 和 runtime context，內容包括 capability rules、venue admissibility rules、data-movement restrictions、trace obligations、escalation rules。
 
 意思是：policy 不是事後人工看，而是 runtime 可執行的知識。
 
@@ -1149,21 +1149,21 @@ Y(a,x)=\langle g,d,v^*,z,E_{req}\rangle
 
 AGC 定義為：
 
-[
+$$
 AGC(a,x)=g=\langle u,\iota,\kappa,\rho,\delta,v,\chi,E_{req},z\rangle
-]
+$$
 
 各欄位意義如下：
 
-* (u)：requesting subject 或 agent role
-* (\iota)：operational intent
-* (\kappa)：requested capability
-* (\rho)：target resource
-* (\delta)：data-class descriptor
-* (v)：candidate venue
-* (\chi)：risk context
-* (E_{req})：required trace schema
-* (z)：approval state
+* $u$：requesting subject 或 agent role
+* $\iota$：operational intent
+* $\kappa$：requested capability
+* $\rho$：target resource
+* $\delta$：data-class descriptor
+* $v$：candidate venue
+* $\chi$：risk context
+* $E_{req}$：required trace schema
+* $z$：approval state
 
 ## 3.3 為什麼 AGC 是知識物件，不只是序列化資料？
 
@@ -1175,8 +1175,8 @@ AGC(a,x)=g=\langle u,\iota,\kappa,\rho,\delta,v,\chi,E_{req},z\rangle
 
 作者不只定義 AGC，還定義了：
 
-* **derived judgment record** (J_\Pi(g,x))
-* **judgment tuple** (\Gamma_\Pi(g,x)=\langle cap, V_{adm}, approval, E_{req}\rangle)
+* **derived judgment record** $J_{\Pi}(g,x)$
+* **judgment tuple** $\Gamma_{\Pi}(g,x)=\langle cap, V_{adm}, approval, E_{req}\rangle$
 
 這代表 runtime 不只要做判斷，還要把「為什麼做這個判斷」留成一個可查的記錄。這已經很接近 security decision log 的設計了。
 
@@ -1231,9 +1231,9 @@ AGC 不是把 action 包成 JSON 而已；AGC 是把意圖變成 **可以被治�
 
 作者定義 admissible venue set：
 
-[
-V_{adm}(g,x)={v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)}
-]
+$$
+V_{adm}(g,x)=\{v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)\}
+$$
 
 也就是說，一個 venue 是否可用，不只是它技術上能跑，而是：
 
@@ -1247,17 +1247,17 @@ V_{adm}(g,x)={v \in V : Cap(g,v,x)\wedge DataAllowed(g,v,x)\wedge Avail(v,x)}
 
 作者給了一個 additive risk form：
 
-[
+$$
 risk(g,x)=w_P P + w_S S + w_E E + w_U U + w_R (1-R)
-]
+$$
 
 其中：
 
-* (P)：required privilege
-* (S)：data sensitivity
-* (E)：side-effect externality
-* (U)：model / sensing uncertainty
-* (R)：reversibility
+* $P$：required privilege
+* $S$：data sensitivity
+* $E$：side-effect externality
+* $U$：model / sensing uncertainty
+* $R$：reversibility
 
 ### 白話翻譯
 
@@ -1332,7 +1332,7 @@ commit predicate 需要同時滿足：
 
 ## 5.2 Theorem 1：Commit soundness
 
-如果 (Commit(g,x)=1)，那麼一定可以推出：
+如果 $Commit(g,x)=1$，那麼一定可以推出：
 
 1. capability check 通過
 2. execution 發生在 admissible venue

@@ -53,8 +53,8 @@ Venue 是執行場域。論文裡明確把 local、browser、cloud 當成不同�
 ### 5. TCS：Trace Readiness / Trace Completeness
 
 paper 把 lineage 不是當成事後 audit log，而是當成 commit 條件的一部分。
-事前看 `TCŜ`：這個動作在執行前，系統能不能保證蒐集到足夠證據？
-事後看 `TCS`：執行後，真的有沒有蒐集齊必需 trace？
+事前看 $\widehat{TCS}$：這個動作在執行前，系統能不能保證蒐集到足夠證據？
+事後看 $TCS$：執行後，真的有沒有蒐集齊必需 trace？
 不夠就 deny，或 execute 後 quarantine。
 
 ### 6. Execute 不等於 Commit
@@ -180,17 +180,18 @@ flowchart TB
 
 論文原本的風險式子已經給了你框架：risk 由 privilege、data sensitivity、side-effect externality、uncertainty、reversibility 組成。這告訴你一件事：**uncertainty 本來就不是美觀的 confidence badge，而是 policy input。** 
 
-對你的場景，我會把 `U(g, x)` 直接拆成幾個可操作子項：
+對你的場景，我會把 $U(g, x)$ 直接拆成幾個可操作子項：
 
-```text
-U_total =
-  α1 * (1 - asr_confidence)
-+ α2 * diarization_conflict
-+ α3 * retrieval_conflict
-+ α4 * source_grounding_gap
-+ α5 * policy_ambiguity
-+ α6 * tool_observation_gap
-```
+$$
+\begin{aligned}
+U_{total} ={}& \alpha_1 \left(1 - \mathrm{asr\_confidence}\right) \\
+&+ \alpha_2 \, \mathrm{diarization\_conflict} \\
+&+ \alpha_3 \, \mathrm{retrieval\_conflict} \\
+&+ \alpha_4 \, \mathrm{source\_grounding\_gap} \\
+&+ \alpha_5 \, \mathrm{policy\_ambiguity} \\
+&+ \alpha_6 \, \mathrm{tool\_observation\_gap}
+\end{aligned}
+$$
 
 你要注意的不是分數有多漂亮，而是**哪種不確定性會真的提高外部傷害**。例如：
 

@@ -31,7 +31,7 @@ flowchart TB
 
 `自然語言意圖 -> AGC（報關單） -> CRL（海關判定） -> venue 選擇 -> review / authorize -> execute -> trace capture -> commit / quarantine`
 
-這個 flow 裡，AGC 是 knowledge object；CRL 是 rule；trace 不是事後補記，而是 commit 前後都要先被約束。論文把 runtime 輸出寫成一個 tuple：`<g, d, v*, z, E_req>`，其中 `g` 是 normalized contract、`d` 是 DENY/REVIEW/AUTHORIZE、`v*` 是選中的執行場域、`z` 是 approval state、`E_req` 是 required trace schema。風險函數把 privilege、data sensitivity、externality、uncertainty、reversibility 一起算；commit 又要求 post-execution 的 trace completeness 達標。這就是為什麼這篇 paper 跟一般 agent orchestration 最大的差別，不在 planner，而在 **action 何時可被承認為真實世界可生效的 authority**。
+這個 flow 裡，AGC 是 knowledge object；CRL 是 rule；trace 不是事後補記，而是 commit 前後都要先被約束。論文把 runtime 輸出寫成一個 tuple：$\langle g, d, v^*, z, E_{req} \rangle$，其中 $g$ 是 normalized contract、$d$ 是 DENY/REVIEW/AUTHORIZE、$v^*$ 是選中的執行場域、$z$ 是 approval state、$E_{req}$ 是 required trace schema。風險函數把 privilege、data sensitivity、externality、uncertainty、reversibility 一起算；commit 又要求 post-execution 的 trace completeness 達標。這就是為什麼這篇 paper 跟一般 agent orchestration 最大的差別，不在 planner，而在 **action 何時可被承認為真實世界可生效的 authority**。
 
 ### Mermaid 圖解：從意圖到可生效的 side effect
 
@@ -127,11 +127,11 @@ OWASP 的價值不是給你「合規證明」，而是給你 **threat vocabulary
 你要做的不是背名字，而是把它們映射到 paper：
 
 * **Prompt Injection** 對應 paper threat model 裡的 malicious or misleading inputs。
-* **Sensitive Information Disclosure** 對應 `δ` data-class、venue admissibility、export policy。
+* **Sensitive Information Disclosure** 對應 $\delta$ data-class、venue admissibility、export policy。
 * **Supply Chain** 對應 third-party model/tool/data governance。
 * **Data and Model Poisoning** 對應 retriever、memory、fine-tune、embedded tools 的 integrity。
 * **Improper Output Handling** 對應 paper 的 commit-gated semantics。
-* **Excessive Agency** 對應 `τ_auto` 與 auto-authorization boundary。
+* **Excessive Agency** 對應 $\tau_{auto}$ 與 auto-authorization boundary。
 * **Vector and Embedding Weaknesses** 對應 RAG / evidence retrieval chain。
 * **Misinformation** 對應 confabulation + lineage insufficiency。
 * **Unbounded Consumption** 對應 latency/cost/resource guardrails。
@@ -147,10 +147,10 @@ UCONABC 的核心是：usage control 把 **Authorizations、oBligations、Condit
 
 這正好解釋 paper 的 CRL 為什麼不是單純的 allow/deny：
 
-* `CapOK` 是 authorization 的味道。
-* `risk(g,x) > τ_auto` 對應 obligation / additional condition 導向的 escalation。
-* `TCŜ(g,x) < θ(g)` 會在**執行前**就 deny。
-* `TCS(g) < θ(g)` 會在**執行後** quarantine，而不是直接算成功。
+* $CapOK$ 是 authorization 的味道。
+* $risk(g,x) > \tau_{auto}$ 對應 obligation / additional condition 導向的 escalation。
+* $\widehat{TCS}(g,x) < \theta(g)$ 會在**執行前**就 deny。
+* $TCS(g) < \theta(g)$ 會在**執行後** quarantine，而不是直接算成功。
 
 換句話說，paper 的 governed runtime 不是「先放行、出事再追」，而是「前、中、後三段都在控制 usage」。這種語義和 UCON 比和傳統 RBAC/ACL 更接近。 ([ACM Digital Library][10])
 
@@ -160,7 +160,7 @@ UCONABC 的核心是：usage control 把 **Authorizations、oBligations、Condit
 
 W3C PROV 的定義非常乾淨：provenance 是關於 **entities、activities、people** 參與產生某個 data/thing 的資訊，這些資訊可用來評估 quality、reliability、trustworthiness。PROV 的目標是讓 provenance 可以在 Web 與其他資訊系統中被 publication / interchange；PROV-DM 進一步把它建成 domain-agnostic、可擴充的 conceptual data model，並且支持 bundles，也就是 **provenance of provenance**。([W3C][11])
 
-這跟 paper 幾乎是天作之合。paper 裡的 `E_req`、`TCŜ`、`TCS`、judgment record，不只是一般 log，而是可以直接被 PROV 思維重寫成：
+這跟 paper 幾乎是天作之合。paper 裡的 $E_{req}$、$\widehat{TCS}$、$TCS$、judgment record，不只是一般 log，而是可以直接被 PROV 思維重寫成：
 
 * **Entity**：audio segment、transcript span、retrieved page、memo、export package、approval token。
 * **Activity**：ASR、diarization、retrieval、summarization、review、export。
@@ -174,7 +174,7 @@ CamFlow 則提供了整個想法在系統層的具體方向。CamFlow 是一個 
 
 ## 九、Venue admissibility 不是抽象數學，而是真實的 process / IPC / webview 邊界
 
-這是第 2 週最容易被低估、但對 agent system 其實最關鍵的部分。paper 的 `V_adm(g,x)` 寫的是 local / browser / cloud 這種 candidate venues，但如果你沒有 substrate sense，就很容易把它讀成抽象集合。其實它應該被讀成：**哪個 process、哪個 security boundary、哪個 IPC surface、哪個 storage / network route 才有資格承接這個 action。** 
+這是第 2 週最容易被低估、但對 agent system 其實最關鍵的部分。paper 的 $V_{adm}(g,x)$ 寫的是 local / browser / cloud 這種 candidate venues，但如果你沒有 substrate sense，就很容易把它讀成抽象集合。其實它應該被讀成：**哪個 process、哪個 security boundary、哪個 IPC surface、哪個 storage / network route 才有資格承接這個 action。** 
 
 ### Mermaid 圖解：venue admissibility 其實是在選 trust boundary
 
@@ -204,7 +204,7 @@ Electron 的 process model 告訴你，renderer 是 web page；main process 是 
 
 Tauri 的架構則更直接地把這件事語義化。官方說 Tauri 是用 Rust backend + HTML rendered in a WebView，前後端透過 message passing 溝通。更重要的是它的 **capabilities / permissions** 模型：capabilities 用來控制哪些 permissions 被授予或拒絕給哪些 windows / webviews；permissions 則定義哪些 commands/scopes 可從 frontend 存取。官方 reference 甚至明講：如果某個 webview/window **不匹配任何 capability，就完全沒有 IPC layer access**。([Tauri][17])
 
-這幾乎就是 paper 的 venue governance 在工程上的現成語言。你可以把 `κ`、`ρ`、`δ`、`v` 轉成 Tauri 的 capability/permission design：哪個 window 能 call 哪些 plugin commands、哪些檔案路徑可寫、哪些 remote URLs 可存取、哪些 webview 完全不給 IPC。這比單純的「tool allowlist」更接近 governed runtime。([Tauri][18])
+這幾乎就是 paper 的 venue governance 在工程上的現成語言。你可以把 $\kappa$、$\rho$、$\delta$、$v$ 轉成 Tauri 的 capability/permission design：哪個 window 能 call 哪些 plugin commands、哪些檔案路徑可寫、哪些 remote URLs 可存取、哪些 webview 完全不給 IPC。這比單純的「tool allowlist」更接近 governed runtime。([Tauri][18])
 
 ### PWA / Service Worker
 
@@ -268,7 +268,7 @@ flowchart TB
 
 **詳細講解：**
 論文的 AGC 欄位已經很夠做一般 governed runtime，但你這條線還需要加上 **evidence-carrying fields**。這部分是我基於 paper schema 與你的領域做的設計推論：
-你應該考慮補上 `source_audio_span`、`speaker_id`、`speaker_confidence`、`transcript_confidence`、`retrieval_source_hash`、`evidence_bundle_id`、`PII_scope`、`jurisdiction`、`legal_basis`、`review_reason_code`、`export_target`、`downstream_consumer`。paper 已經把 `δ`、`χ`、`E_req`、`z` 放進 AGC，這給了你擴展空間；PROV 也明確支持 domain-specific extensibility。 ([W3C][12])
+你應該考慮補上 `source_audio_span`、`speaker_id`、`speaker_confidence`、`transcript_confidence`、`retrieval_source_hash`、`evidence_bundle_id`、`PII_scope`、`jurisdiction`、`legal_basis`、`review_reason_code`、`export_target`、`downstream_consumer`。paper 已經把 $\delta$、$\chi$、$E_{req}$、$z$ 放進 AGC，這給了你擴展空間；PROV 也明確支持 domain-specific extensibility。 ([W3C][12])
 
 為什麼要這樣加？因為你的系統不是一般 chat assistant，而是會處理「哪段音訊變成哪條指標、哪個指標支持哪個 memo、哪份 memo被誰批准後導到哪個 investigator queue」。如果沒有這些 evidence fields，你的 lineage 只能停在 application log，不足以形成真正的 chain-of-custody。這也會讓 `audit completeness` 變成虛高：表面上 trace 齊全，實際上沒辦法回到原始證據片段。
 
@@ -289,9 +289,9 @@ RBAC / allowlist 比較像回答「誰可以用什麼工具」。UCON / paper �
 ## 延伸思考 4：不確定性應該只是顯示在 UI 上，還是直接進 policy？
 
 **詳細講解：**
-paper 其實已經給了答案：`U(g,x)` 是 risk function 的正式項，不是旁邊的 confidence badge。也就是說，uncertainty 應該直接進入 `risk(g,x)`，影響 `REVIEW` 與 `AUTHORIZE` 的分界。對 speech system 來說，這可以具體化成：ASR confidence、diarization conflict、evidence retrieval disagreement、citation missingness、multi-hop summary instability。
+paper 其實已經給了答案：$U(g,x)$ 是 risk function 的正式項，不是旁邊的 confidence badge。也就是說，uncertainty 應該直接進入 $risk(g,x)$，影響 `REVIEW` 與 `AUTHORIZE` 的分界。對 speech system 來說，這可以具體化成：ASR confidence、diarization conflict、evidence retrieval disagreement、citation missingness、multi-hop summary instability。
 
-NIST GenAI Profile 也非常支持這種做法。它不只談 confabulation，還建議 verify sources/citations、measure content provenance/authentication、track human overrides、做 adversarial testing。這些建議背後的精神就是：**不確定性不是 UI 裝飾，而是治理輸入。** 當輸出缺 citation、來源不一致、PII 檢測觸發、或人類頻繁 override 某類 action，你就不應該只是把 confidence bar 變黃，而應該改變 `τ_auto` 或直接把該 slice 轉成 review-first。([NIST Publications][4])
+NIST GenAI Profile 也非常支持這種做法。它不只談 confabulation，還建議 verify sources/citations、measure content provenance/authentication、track human overrides、做 adversarial testing。這些建議背後的精神就是：**不確定性不是 UI 裝飾，而是治理輸入。** 當輸出缺 citation、來源不一致、PII 檢測觸發、或人類頻繁 override 某類 action，你就不應該只是把 confidence bar 變黃，而應該改變 $\tau_{auto}$ 或直接把該 slice 轉成 review-first。([NIST Publications][4])
 
 ## 延伸思考 5：哪些 slice 應該 fail-closed？你要怎麼決定？
 
@@ -333,7 +333,7 @@ flowchart TD
 
 這個研究誠實非常值得你學。因為你以後做 investigator-facing system，一樣會被問：「你高 WS 是不是因為都丟給人？」正確回答不是嘴硬說不是，而是像 paper 一樣，把 evidence chain 分層：full cohort、AOSA-conditioned no-review subset、flagship sensitive slice。這其實也是第 2 週為什麼要學 NIST/OWASP/UCON/PROV 的原因：**你不是只在做 system building，也在學如何讓 claim 可被嚴格閱讀。**
 
-## 延伸思考 7：venue admissibility 到底該怎麼設計，才不只是 paper 上的 `v ∈ V`？
+## 延伸思考 7：venue admissibility 到底該怎麼設計，才不只是 paper 上的 $v \in V$？
 
 **詳細講解：**
 最實用的做法是把 venue 設成「真正不同 trust boundary 的執行面」。例如：
@@ -359,7 +359,7 @@ flowchart TD
 把 export 視為最典型的 authority transition，研究怎樣把 audio span、retrieval source、PII scope、approval token、export destination 綁成不可斷鏈的 provenance package。這條線直接接 paper 的 governed-export flagship slice，也對你的 anti-fraud 背景最自然。 
 
 第二條是 **uncertainty-aware review routing**。
-把 ASR / diarization / retrieval uncertainty 直接寫進 `risk(g,x)`，不只是做 UI 提示，而是實際改變 review threshold。這條線同時接 paper 的 `U(g,x)` 與 NIST GenAI Profile 的 confabulation / source verification / human override tracking。 ([NIST Publications][4])
+把 ASR / diarization / retrieval uncertainty 直接寫進 $risk(g,x)$，不只是做 UI 提示，而是實際改變 review threshold。這條線同時接 paper 的 $U(g,x)$ 與 NIST GenAI Profile 的 confabulation / source verification / human override tracking。 ([NIST Publications][4])
 
 第三條是 **provenance-informed runtime mediation**。
 這是最研究味的一條。現在 paper 已經有 pre-execution trace readiness 與 post-execution completeness；如果再往前一步，讓 provenance query 在 runtime 中參與 authorization，就會靠近 CamQuery 那種 inline provenance analysis。再加上 OpenTelemetry 的 agent/tool spans，你就有機會把 AGC、CRL、trace、audit、observability 收斂成一個更完整的 governed runtime stack。 ([ACM Digital Library][14])
